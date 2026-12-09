@@ -1,0 +1,310 @@
+
+// TaskD - schéma Prisma (couche d'accès aux données)
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["identity", "offer"]
+}
+
+model collaborators {
+  user_id       String          @id(map: "pk_collaborators") @db.Uuid
+  created_at    DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime        @default(now()) @db.Timestamptz(6)
+  users         users           @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "fk_collaborators_user")
+  cvs           cvs?
+  job_profiles  job_profiles[]
+  applications  applications[]
+  quiz_attempts quiz_attempts[]
+
+  @@schema("identity")
+}
+
+model cv_skills {
+  cv_id      String   @db.Uuid
+  skill_id   String   @db.Uuid
+  function   String?
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+  cvs        cvs      @relation(fields: [cv_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cv_skills_cv")
+  skills     skills   @relation(fields: [skill_id], references: [id], onUpdate: NoAction, map: "fk_cv_skills_skill")
+
+  @@id([cv_id, skill_id], map: "pk_cv_skills")
+  @@index([skill_id], map: "ix_cv_skills_skill")
+  @@schema("identity")
+}
+
+model cvs {
+  id              String        @id(map: "pk_cvs") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  function        String
+  biography       String?
+  collaborator_id String        @unique(map: "uq_cvs_collaborator") @db.Uuid
+  created_at      DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime      @default(now()) @db.Timestamptz(6)
+  cv_skills       cv_skills[]
+  collaborators   collaborators @relation(fields: [collaborator_id], references: [user_id], onUpdate: NoAction, map: "fk_cvs_collaborator")
+  experiences     experiences[]
+
+  @@schema("identity")
+}
+
+model delegators {
+  user_id    String   @id(map: "pk_delegators") @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+  users      users    @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "fk_delegators_user")
+  offers     offers[]
+
+  @@schema("identity")
+}
+
+model experiences {
+  id         String    @id(map: "pk_experiences") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String
+  start_date DateTime  @db.Date
+  end_date   DateTime? @db.Date
+  activity   String?
+  cv_id      String    @db.Uuid
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime  @default(now()) @db.Timestamptz(6)
+  cvs        cvs       @relation(fields: [cv_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_experiences_cv")
+
+  @@index([cv_id], map: "ix_experiences_cv")
+  @@schema("identity")
+}
+
+model job_profiles {
+  id              String        @id(map: "pk_job_profiles") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title           String
+  rank            Int           @db.SmallInt
+  collaborator_id String        @db.Uuid
+  created_at      DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime      @default(now()) @db.Timestamptz(6)
+  collaborators   collaborators @relation(fields: [collaborator_id], references: [user_id], onUpdate: NoAction, map: "fk_job_profiles_collaborator")
+
+  @@schema("identity")
+}
+
+model login_attempts {
+  id           String    @id(map: "pk_login_attempts") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  attempted_at DateTime  @default(now()) @db.Timestamptz(6)
+  user_id      String    @db.Uuid
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime  @default(now()) @db.Timestamptz(6)
+  users        users     @relation(fields: [user_id], references: [id], onUpdate: NoAction, map: "fk_login_attempts_user")
+  sessions     sessions?
+
+  @@index([user_id, attempted_at(sort: Desc)], map: "ix_login_attempts_user_attempted_at")
+  @@schema("identity")
+}
+
+model sessions {
+  id               String         @id(map: "pk_sessions") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  last_activity_at DateTime       @default(now()) @db.Timestamptz(6)
+  invalidated_at   DateTime?      @db.Timestamptz(6)
+  token_hash       String?
+  login_attempt_id String         @unique(map: "uq_sessions_login_attempt") @db.Uuid
+  created_at       DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime       @default(now()) @db.Timestamptz(6)
+  login_attempts   login_attempts @relation(fields: [login_attempt_id], references: [id], onUpdate: NoAction, map: "fk_sessions_login_attempt")
+
+  @@index([last_activity_at], map: "ix_sessions_active_last_activity")
+  @@schema("identity")
+}
+
+model users {
+  id             String           @id(map: "pk_users") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  last_name      String
+  first_name     String
+  username       String?          @unique(map: "uq_users_username")
+  profession     String
+  phone_number   String
+  email          String           @unique(map: "uq_users_email")
+  password_hash  String
+  accept_cgu     Boolean
+  is_suspended   Boolean          @default(false)
+  created_at     DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime         @default(now()) @db.Timestamptz(6)
+  collaborators  collaborators?
+  delegators     delegators?
+  login_attempts login_attempts[]
+
+  @@schema("identity")
+}
+
+model applications {
+  collaborator_id    String        @db.Uuid
+  task_id            String        @db.Uuid
+  motivation_message String?
+  status             String        @default("sent")
+  applied_at         DateTime      @default(now()) @db.Timestamptz(6)
+  decided_at         DateTime?     @db.Timestamptz(6)
+  rejection_reason   String?
+  agreed_amount      BigInt?
+  responded_at       DateTime?     @db.Timestamptz(6)
+  withdrawn_at       DateTime?     @db.Timestamptz(6)
+  created_at         DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime      @default(now()) @db.Timestamptz(6)
+  collaborators      collaborators @relation(fields: [collaborator_id], references: [user_id], onUpdate: NoAction, map: "fk_applications_collaborator")
+  tasks              tasks         @relation(fields: [task_id], references: [id], onUpdate: NoAction, map: "fk_applications_task")
+
+  @@id([collaborator_id, task_id], map: "pk_applications")
+  @@index([decided_at], map: "ix_applications_selected_pending")
+  @@index([task_id, status], map: "ix_applications_task_status")
+  @@schema("offer")
+}
+
+model attempt_answers {
+  quiz_attempt_id String        @db.Uuid
+  option_id       String        @db.Uuid
+  created_at      DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime      @default(now()) @db.Timestamptz(6)
+  options         options       @relation(fields: [option_id], references: [id], onUpdate: NoAction, map: "fk_attempt_answers_option")
+  quiz_attempts   quiz_attempts @relation(fields: [quiz_attempt_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_attempt_answers_quiz_attempt")
+
+  @@id([quiz_attempt_id, option_id], map: "pk_attempt_answers")
+  @@index([option_id], map: "ix_attempt_answers_option")
+  @@schema("offer")
+}
+
+model files {
+  id         String   @id(map: "pk_files") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String
+  type       String
+  size       BigInt
+  path       String
+  task_id    String?  @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+  tasks      tasks?   @relation(fields: [task_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_files_task")
+
+  @@index([task_id], map: "ix_files_task")
+  @@schema("offer")
+}
+
+model offers {
+  id           String     @id(map: "pk_offers") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String
+  min_budget   BigInt
+  max_budget   BigInt
+  currency     String     @default("XOF")
+  description  String?
+  delegator_id String     @db.Uuid
+  created_at   DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime   @default(now()) @db.Timestamptz(6)
+  delegators   delegators @relation(fields: [delegator_id], references: [user_id], onUpdate: NoAction, map: "fk_offers_delegator")
+  tasks        tasks[]
+
+  @@index([delegator_id, created_at(sort: Desc)], map: "ix_offers_delegator_created_at")
+  @@schema("offer")
+}
+
+model options {
+  id              String            @id(map: "pk_options") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title           String
+  is_correct      Boolean           @default(false)
+  question_id     String            @db.Uuid
+  created_at      DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime          @default(now()) @db.Timestamptz(6)
+  attempt_answers attempt_answers[]
+  questions       questions         @relation(fields: [question_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_options_question")
+
+  @@unique([question_id, title], map: "uq_options_question_title")
+  @@schema("offer")
+}
+
+model questions {
+  id               String    @id(map: "pk_questions") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  statement        String
+  duration_seconds Int       @default(60)
+  quiz_id          String    @db.Uuid
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime  @default(now()) @db.Timestamptz(6)
+  options          options[]
+  quizzes          quizzes   @relation(fields: [quiz_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_questions_quiz")
+
+  @@index([quiz_id], map: "ix_questions_quiz")
+  @@schema("offer")
+}
+
+model quiz_attempts {
+  id              String            @id(map: "pk_quiz_attempts") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  started_at      DateTime          @default(now()) @db.Timestamptz(6)
+  submitted_at    DateTime?         @db.Timestamptz(6)
+  score           Decimal?          @db.Decimal(5, 2)
+  collaborator_id String            @db.Uuid
+  quiz_id         String            @db.Uuid
+  created_at      DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime          @default(now()) @db.Timestamptz(6)
+  attempt_answers attempt_answers[]
+  collaborators   collaborators     @relation(fields: [collaborator_id], references: [user_id], onUpdate: NoAction, map: "fk_quiz_attempts_collaborator")
+  quizzes         quizzes           @relation(fields: [quiz_id], references: [id], onUpdate: NoAction, map: "fk_quiz_attempts_quiz")
+
+  @@index([collaborator_id, quiz_id], map: "ix_quiz_attempts_collaborator_quiz")
+  @@index([quiz_id], map: "ix_quiz_attempts_quiz")
+  @@schema("offer")
+}
+
+model quizzes {
+  id            String          @id(map: "pk_quizzes") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title         String
+  task_id       String          @unique(map: "uq_quizzes_task") @db.Uuid
+  created_at    DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime        @default(now()) @db.Timestamptz(6)
+  questions     questions[]
+  quiz_attempts quiz_attempts[]
+  tasks         tasks           @relation(fields: [task_id], references: [id], onUpdate: NoAction, map: "fk_quizzes_task")
+
+  @@schema("offer")
+}
+
+model skills {
+  id          String        @id(map: "pk_skills") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  created_at  DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime      @default(now()) @db.Timestamptz(6)
+  cv_skills   cv_skills[]
+  task_skills task_skills[]
+
+  @@schema("offer")
+}
+
+model task_skills {
+  task_id    String   @db.Uuid
+  skill_id   String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+  skills     skills   @relation(fields: [skill_id], references: [id], onUpdate: NoAction, map: "fk_task_skills_skill")
+  tasks      tasks    @relation(fields: [task_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_task_skills_task")
+
+  @@id([task_id, skill_id], map: "pk_task_skills")
+  @@index([skill_id], map: "ix_task_skills_skill")
+  @@schema("offer")
+}
+
+model tasks {
+  id             String         @id(map: "pk_tasks") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String
+  description    String
+  deadline       DateTime       @db.Timestamptz(6)
+  status         String         @default("draft")
+  min_budget     BigInt
+  max_budget     BigInt
+  required_level String
+  places_count   Int            @default(1) @db.SmallInt
+  offer_id       String         @db.Uuid
+  created_at     DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime       @default(now()) @db.Timestamptz(6)
+  applications   applications[]
+  files          files[]
+  quizzes        quizzes?
+  task_skills    task_skills[]
+  offers         offers         @relation(fields: [offer_id], references: [id], onUpdate: NoAction, map: "fk_tasks_offer")
+
+  @@unique([offer_id, name], map: "uq_tasks_offer_name")
+  @@index([status, deadline], map: "ix_tasks_status_deadline")
+  @@schema("offer")
+}
