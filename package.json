@@ -1,6 +1,7 @@
 {
   "name": "backend_task-d",
   "version": "0.0.1",
+  "packageManager": "pnpm@12.14.0",
   "description": "",
   "author": "",
   "private": true,
@@ -24,7 +25,9 @@
     "prisma:generate": "prisma generate",
     "prisma:pull": "prisma db pull --print",
     "db:check": "node scripts/check-db.mjs",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "typecheck": "tsc --noEmit",
+"test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

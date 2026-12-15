@@ -9,6 +9,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { OffersModule } from './offers/offers.module.js';
 import { ApplicationsModule } from './applications/applications.module.js';
 import { CvModule } from './cv/cv.module.js';
+import { HealthController } from './health/health.controller.js';
 
 export const { ObserveModule, ObserveInstrument } =
   createObserveModule();
@@ -32,7 +33,7 @@ export const { ObserveModule, ObserveInstrument } =
 
     CvModule,
   ],
-  controllers: [AppController],
+    controllers: [AppController, HealthController],
   providers: [AppService],
 })
 export class AppModule {}
