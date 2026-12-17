@@ -13,7 +13,11 @@ async function bootstrap() {
   app.setGlobalPrefix('api/v1');
 
   app.enableCors({
-  origin: process.env.FRONTEND_URL ?? 'http://localhost:3000',
+  // Sur le serveur, la pipeline fournit CORS_ORIGIN (adresse publique du site).
+  origin:
+    process.env.CORS_ORIGIN ??
+    process.env.FRONTEND_URL ??
+    'http://localhost:3000',
   credentials: true,
 });
 

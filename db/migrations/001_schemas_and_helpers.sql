@@ -1,7 +1,6 @@
 -- =====================================================================
 -- TaskD (IWEY School) - Backend PostgreSQL
 -- Migration 001 : schémas et fonction utilitaire
--- Copyright (c) 2026 Charbel RUSTICO - https://github.com/charbelrustico
 -- Migration expansive : aucune suppression, aucun renommage (CDC §12).
 -- Compatible PostgreSQL 14 ou plus. Rejouable (IF NOT EXISTS / OR REPLACE).
 -- =====================================================================

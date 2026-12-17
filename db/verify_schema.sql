@@ -1,6 +1,5 @@
 -- =====================================================================
 -- TaskD (IWEY School) - Vérification du schéma
--- Copyright (c) 2026 Charbel RUSTICO - https://github.com/charbelrustico
 -- Usage : psql -v ON_ERROR_STOP=1 -d <base> -f verify_schema.sql
 -- Tout est exécuté dans une transaction annulée à la fin (rien n'est conservé).
 -- Chaque test négatif attend un code SQLSTATE précis ; s'il est accepté, le script s'arrête.

@@ -47,7 +47,7 @@ pnpm install                # (postinstall lance `prisma generate`)
 pnpm db:check               # teste la connexion et la présence des 20 tables
 pnpm start:dev
 ```
-- `DATABASE_URL` : `postgresql://taskd_app:MOT_DE_PASSE@IP_DU_COLLEGUE:5432/taskd` (sans `?schema=public`). Encodez les caractères spéciaux du mot de passe (`@` → `%40`).
+- `DATABASE_URL` : `DATABASE_URL="postgresql://taskd_app:taskd_appli@localhost:5433/taskd"` (sans `?schema=public`). Encodez les caractères spéciaux du mot de passe (`@` → `%40`).
 
 ## 5. Quand la base change
 1. Ajouter une nouvelle migration `db/migrations/006_….sql` (jamais modifier une ancienne déjà appliquée).

@@ -1,7 +1,6 @@
 -- =====================================================================
 -- TaskD (IWEY School) - Backend PostgreSQL
 -- Migration 004 : identity.cv_skills (MASTER)
--- Copyright (c) 2026 Charbel RUSTICO - https://github.com/charbelrustico
 -- Dépend de : 002 (identity.cvs) et 003 (offer.skills).
 -- Fichier séparé pour éviter une dépendance circulaire identity <-> offer.
 -- Clé étrangère inter-schémas : cv_skills.skill_id vers offer.skills.

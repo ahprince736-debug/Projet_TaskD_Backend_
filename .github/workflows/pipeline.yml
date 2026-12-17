@@ -30,6 +30,8 @@ jobs:
       # Valeurs factices pour que "pnpm build" fonctionne sans serveur (frontend).
       API_URL: https://api.example.invalid
       NEXT_PUBLIC_APP_URL: http://localhost:3000
+      # Valeur factice : "pnpm install" lance "prisma generate" (postinstall), qui lit cette variable.
+      DATABASE_URL: postgresql://build:build@localhost:5432/build
     steps:
       - name: Checkout
         uses: actions/checkout@v7

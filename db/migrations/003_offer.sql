@@ -1,7 +1,6 @@
 -- =====================================================================
 -- TaskD (IWEY School) - Backend PostgreSQL
 -- Migration 003 : schéma offer (compétences, offres, tâches, fichiers, candidatures)
--- Copyright (c) 2026 Charbel RUSTICO - https://github.com/charbelrustico
 -- Dépend de : 001, 002. Clés étrangères inter-schémas : offers.delegator_id
 -- et applications.collaborator_id vers identity.
 -- =====================================================================

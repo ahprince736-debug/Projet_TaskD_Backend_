@@ -1,15 +1,11 @@
-import { Test } from '@nestjs/testing';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 
-describe('TECH-02 AppController', () => {
-  it('Given the root route, When requesting the greeting, Then it returns Hello World!', async () => {
-    const moduleRef = await Test.createTestingModule({
-      controllers: [AppController],
-      providers: [AppService],
-    }).compile();
+describe('TECH-04 AppController', () => {
+  it('Given the root route, When requesting the greeting, Then it returns Hello World!', () => {
+    const controller = new AppController(new AppService());
 
-    const result = moduleRef.get(AppController).getHello();
+    const result = controller.getHello();
 
     expect(result).toBe('Hello World!');
   });

@@ -1,7 +1,6 @@
 -- =====================================================================
 -- TaskD (IWEY School) - Backend PostgreSQL
 -- Migration 002 : schéma identity (comptes, sessions, profils métier, CV)
--- Copyright (c) 2026 Charbel RUSTICO - https://github.com/charbelrustico
 -- Dépend de : 001. Table cv_skills (MASTER) : voir 004 (dépend de offer.skills).
 -- =====================================================================
 BEGIN;

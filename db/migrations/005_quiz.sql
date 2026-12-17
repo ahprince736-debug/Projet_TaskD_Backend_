@@ -1,7 +1,6 @@
 -- =====================================================================
 -- TaskD (IWEY School) - Backend PostgreSQL
 -- Migration 005 : quiz (lot 2) dans le schéma offer
--- Copyright (c) 2026 Charbel RUSTICO - https://github.com/charbelrustico
 -- Dépend de : 002, 003. Clé étrangère inter-schémas : quiz_attempts.collaborator_id
 -- vers identity.collaborators.
 -- =====================================================================

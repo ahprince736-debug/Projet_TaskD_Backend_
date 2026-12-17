@@ -35,10 +35,11 @@ read_deploy_env() {
     key="${BASH_REMATCH[1]}"
     value="$(printf '%s' "${BASH_REMATCH[2]}" | sed 's/[[:space:]]*$//')"
     case "$key" in
-      GROUPE | COMPONENT | PORT_DEV | PORT_PROD | APP_PORT | HEALTH_PATH | MIGRATE_CMD) VALUES["$key"]="$value" ;;
+            GROUPE | COMPONENT | PORT_DEV | PORT_PROD | APP_PORT | HEALTH_PATH | MIGRATE_CMD) VALUES["$key"]="$value" ;;
       *) ENV_ERRORS+=("deploy.env : variable inconnue : $key") ;;
     esac
   done < "$file"
+
 
   for key in GROUPE COMPONENT PORT_DEV PORT_PROD; do
     [[ -n "${VALUES[$key]:-}" ]] || ENV_ERRORS+=("deploy.env : $key est vide")

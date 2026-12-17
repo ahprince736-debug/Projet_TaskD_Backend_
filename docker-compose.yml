@@ -5,7 +5,7 @@ services:
     container_name: taskd-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
+      POSTGRES_USER: taskd_app
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: taskd
       APP_DB_PASSWORD: ${APP_DB_PASSWORD}

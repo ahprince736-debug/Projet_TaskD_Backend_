@@ -1,20 +1,22 @@
-# Backend NestJS (ou tout service Node compilé vers dist/main.js). Contexte de build : la racine du dépôt.
-# Prérequis : "packageManager": "pnpm@x.y.z" dans package.json, pnpm-lock.yaml, script "build".
+# Backend NestJS + Prisma (compilé vers dist/main.js). Contexte de build : la racine du dépôt.
+# Prérequis : "packageManager": "pnpm@x.y.z" dans package.json, pnpm-lock.yaml, scripts "build" et "prisma:generate".
 ARG NODE_VERSION=24
 
 FROM node:${NODE_VERSION}-alpine AS dependencies
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml* ./
+# --ignore-scripts : le postinstall ("prisma generate") a besoin du schéma, copié à l'étape suivante.
 RUN pnpm install --frozen-lockfile --ignore-scripts
 
 FROM node:${NODE_VERSION}-alpine AS build
 WORKDIR /app
 RUN corepack enable
+# Valeur factice, limitée à cette étape : "prisma generate" lit la variable mais ne se connecte pas à la base.
+ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
-# Le dossier migrations/ doit exister pour la copie finale, même s'il est vide.
-RUN mkdir -p migrations && DATABASE_URL=postgresql://build:build@localhost:5432/build
+RUN pnpm prisma:generate && pnpm build
 
 FROM node:${NODE_VERSION}-alpine AS production-dependencies
 WORKDIR /app
@@ -26,10 +28,12 @@ FROM node:${NODE_VERSION}-alpine AS final
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=production-dependencies /app/node_modules ./node_modules
+# dist/ contient aussi le client Prisma compilé (dist/generated).
 COPY --from=build /app/dist ./dist
-COPY --from=build /app/migrations ./migrations
+# Fichiers SQL numérotés + script qui les applique (MIGRATE_CMD dans deploy.env).
+COPY --from=build /app/db/migrations ./migrations
+COPY --from=build /app/scripts/migrate.mjs ./migrations/migrate.mjs
 COPY package.json ./
 RUN chown -R node:node /app
 USER node
-# Si votre build produit un autre fichier (par exemple dist/src/main.js), changez-le ici.
 CMD ["node", "dist/main.js"]
