@@ -8,7 +8,7 @@ BEGIN;
 
 -- ============================ INSERTIONS VALIDES ============================
 INSERT INTO identity.users (id, last_name, first_name, username, profession, phone_number, email, password_hash, accept_cgu, updated_at) VALUES
- ('00000000-0000-0000-0000-000000000001','Rustico','Charbel','charbel','Développeur','+22901020304','charbel@example.com','hash1',true,'2020-01-01'),
+ ('00000000-0000-0000-0000-000000000001','ahouangnivo','prince','prince','Développeur','+2290192009577','prince@example.com','hash1',true,'2020-01-01'),
  ('00000000-0000-0000-0000-000000000002','Dosseh','David',NULL,'Enseignant','+22905060708','david@example.com','hash2',true,now()),
  ('00000000-0000-0000-0000-000000000003','Sans','Role',NULL,'Testeur','+22909090909','norole@example.com','hash3',true,now());
 

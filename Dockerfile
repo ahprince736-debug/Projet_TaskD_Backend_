@@ -4,7 +4,7 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY prisma ./prisma
 COPY prisma.config.ts ./
-# URL factice, uniquement pour que `prisma generate` (postinstall) démarre
+# URL  pour que `prisma generate` démarre
 ENV DATABASE_URL="postgresql://taskd_app:taskd_appli@localhost:5433/taskd"
 RUN pnpm install --frozen-lockfile
 COPY . .

@@ -6,13 +6,13 @@ FROM node:${NODE_VERSION}-alpine AS dependencies
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml* ./
-# --ignore-scripts : le postinstall ("prisma generate") a besoin du schéma, copié à l'étape suivante.
+# --ignore-scripts : le postinstall ("prisma generate") a besoin du schéma, 
 RUN pnpm install --frozen-lockfile --ignore-scripts
 
 FROM node:${NODE_VERSION}-alpine AS build
 WORKDIR /app
 RUN corepack enable
-# Valeur factice, limitée à cette étape : "prisma generate" lit la variable mais ne se connecte pas à la base.
+# A cette étape : "prisma generate" lit la variable pour se connecte pas à la base.
 ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
